@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Scientific Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: moveBackground 20s linear infinite;
+            opacity: 0.3;
+        }
+
+        @keyframes moveBackground {
+            0% {
+                transform: translate(0, 0);
+            }
+
+            100% {
+                transform: translate(50px, 50px);
+            }
+        }
+
+        .container {
+            max-width: 450px;
+            width: 100%;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Calculator Section */
+        .calculator {
+            background: rgba(44, 44, 46, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 0;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5),
+                0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Mac Window Controls */
+        .window-controls {
+            display: flex;
+            gap: 8px;
+            padding: 12px 16px;
+            background: #2c2c2e;
+        }
+
+        .control-btn {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+        }
+
+        .control-btn.close {
+            background: #ff5f57;
+        }
+
+        .control-btn.minimize {
+            background: #febc2e;
+        }
+
+        .control-btn.maximize {
+            background: #28c840;
+        }
+
+        /* History Inside Calculator */
+        .history-in-calc {
+            background: #2c2c2e;
+            padding: 16px 24px;
+            max-height: 150px;
+            overflow-y: auto;
+            border-bottom: 1px solid #3a3a3c;
+        }
+
+        .history-title {
+            color: #8e8e93;
+            font-size: 12px;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .history-items {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .history-mini-item {
+            padding: 8px 12px;
+            background: #3a3a3c;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .history-mini-item:hover {
+            background: #48484a;
+            transform: translateX(4px);
+        }
+
+        .history-mini-expr {
+            color: #ffffff;
+            font-size: 14px;
+            margin-bottom: 2px;
+            font-weight: 300;
+        }
+
+        .history-mini-result {
+            color: #a78bfa;
+            font-size: 18px;
+            font-weight: 400;
+        }
+
+        .no-history-mini {
+            color: #8e8e93;
+            font-size: 13px;
+            text-align: center;
+            padding: 20px;
+        }
+
+        /* Display */
+        .display {
+            background: #2c2c2e;
+            color: white;
+            padding: 30px 24px;
+            text-align: right;
+            min-height: 160px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+
+        .last-calculation {
+            font-size: 16px;
+            color: #8e8e93;
+            margin-bottom: 4px;
+            min-height: 22px;
+            word-wrap: break-word;
+            font-weight: 300;
+        }
+
+        .expression {
+            font-size: 36px;
+            color: #ffffff;
+            margin-bottom: 8px;
+            min-height: 44px;
+            word-wrap: break-word;
+            font-weight: 300;
+        }
+
+        .result {
+            font-size: 64px;
+            font-weight: 200;
+            min-height: 76px;
+            word-wrap: break-word;
+            letter-spacing: -2px;
+        }
+
+        /* Calculator Content */
+        .calculator-content {
+            padding: 16px;
+        }
+
+        .mode-toggle {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 16px;
+            background: #3a3a3c;
+            padding: 4px;
+            border-radius: 10px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 8px 16px;
+            background: transparent;
+            border: none;
+            color: #8e8e93;
+            cursor: pointer;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .mode-btn.active {
+            background: #505050;
+            color: white;
+        }
+
+        .scientific-row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .scientific-row button {
+            padding: 16px;
+            font-size: 18px;
+            border-radius: 10px;
+        }
+
+        .main-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .main-buttons button {
+            padding: 24px;
+            font-size: 28px;
+            border-radius: 50%;
+            aspect-ratio: 1;
+        }
+
+        .main-buttons .btn-zero {
+            border-radius: 50px;
+            grid-column: span 2;
+            aspect-ratio: auto;
+        }
+
+        /* Buttons */
+        button {
+            border: none;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            font-weight: 300;
+            background: #505050;
+            color: white;
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+        }
+
+        button:active {
+            filter: brightness(1.3);
+        }
+
+        .btn-number {
+            background: #505050;
+            color: white;
+        }
+
+        .btn-operator {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 32px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-equals {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            font-size: 32px;
+            box-shadow: 0 4px 15px rgba(240, 147, 251, 0.4);
+        }
+
+        .btn-function {
+            background: #3a3a3c;
+            color: white;
+            font-size: 20px;
+        }
+
+        .btn-clear {
+            background: #3a3a3c;
+            color: white;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1c1c1e;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #48484a;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #5e5e60;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Calculator Section -->
+        <div class="calculator">
+            <div class="window-controls">
+                <button class="control-btn close"></button>
+                <button class="control-btn minimize"></button>
+                <button class="control-btn maximize"></button>
+            </div>
+
+            <!-- History Inside Calculator -->
+            <div class="history-in-calc">
+                <div class="history-title">History</div>
+                <div class="history-items" id="historyItems">
+                    <div class="no-history-mini">No calculations yet</div>
+                </div>
+            </div>
+
+            <!-- Display -->
+            <div class="display">
+                <div class="last-calculation" id="lastCalculation"></div>
+                <div class="expression" id="expression"></div>
+                <div class="result" id="result">0</div>
+            </div>
+
+            <!-- Calculator Buttons -->
+            <div class="calculator-content">
+                <div class="mode-toggle">
+                    <button class="mode-btn" onclick="setMode('basic')">Basic</button>
+                    <button class="mode-btn active" onclick="setMode('scientific')">Scientific</button>
+                </div>
+
+                <div class="scientific-row" id="scientificRow">
+                    <button class="btn-function" onclick="addToExpression('sin(')">sin</button>
+                    <button class="btn-function" onclick="addToExpression('cos(')">cos</button>
+                    <button class="btn-function" onclick="addToExpression('tan(')">tan</button>
+                    <button class="btn-function" onclick="addToExpression('(')">(</button>
+                    <button class="btn-function" onclick="addToExpression(')')">)</button>
+                </div>
+
+                <div class="scientific-row" id="scientificRow2" style="display: grid;">
+                    <button class="btn-function" onclick="addToExpression('sqrt(')">√</button>
+                    <button class="btn-function" onclick="addToExpression('pow(')">x^y</button>
+                    <button class="btn-function" onclick="addToExpression('log(')">log</button>
+                    <button class="btn-function" onclick="addToExpression('ln(')">ln</button>
+                    <button class="btn-function" onclick="addToExpression('Math.PI')">π</button>
+                </div>
+
+                <div class="main-buttons">
+                    <button class="btn-clear" onclick="clearDisplay()">C</button>
+                    <button class="btn-function" onclick="toggleSign()">±</button>
+                    <button class="btn-function" onclick="percentage()">%</button>
+                    <button class="btn-operator" onclick="addToExpression('/')">÷</button>
+
+                    <button class="btn-number" onclick="addToExpression('7')">7</button>
+                    <button class="btn-number" onclick="addToExpression('8')">8</button>
+                    <button class="btn-number" onclick="addToExpression('9')">9</button>
+                    <button class="btn-operator" onclick="addToExpression('*')">×</button>
+
+                    <button class="btn-number" onclick="addToExpression('4')">4</button>
+                    <button class="btn-number" onclick="addToExpression('5')">5</button>
+                    <button class="btn-number" onclick="addToExpression('6')">6</button>
+                    <button class="btn-operator" onclick="addToExpression('-')">−</button>
+
+                    <button class="btn-number" onclick="addToExpression('1')">1</button>
+                    <button class="btn-number" onclick="addToExpression('2')">2</button>
+                    <button class="btn-number" onclick="addToExpression('3')">3</button>
+                    <button class="btn-operator" onclick="addToExpression('+')">+</button>
+
+                    <button class="btn-number btn-zero" onclick="addToExpression('0')">0</button>
+                    <button class="btn-number" onclick="addToExpression('.')">.</button>
+                    <button class="btn-equals" onclick="calculate()">=</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let currentExpression = '';
+        let history = [];
+        let lastCalc = '';
+        let currentMode = 'scientific';
+
+        function setMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            const scientificRow = document.getElementById('scientificRow');
+            const scientificRow2 = document.getElementById('scientificRow2');
+            scientificRow.style.display = mode === 'scientific' ? 'grid' : 'none';
+            scientificRow2.style.display = mode === 'scientific' ? 'grid' : 'none';
+        }
+
+        function addToExpression(value) {
+            currentExpression += value;
+            document.getElementById('expression').textContent = currentExpression;
+        }
+
+        function clearDisplay() {
+            currentExpression = '';
+            document.getElementById('expression').textContent = '';
+            document.getElementById('result').textContent = '0';
+        }
+
+        function toggleSign() {
+            if (currentExpression && !isNaN(currentExpression)) {
+                currentExpression = String(-parseFloat(currentExpression));
+                document.getElementById('expression').textContent = currentExpression;
+            }
+        }
+
+        function percentage() {
+            if (currentExpression && !isNaN(currentExpression)) {
+                currentExpression = String(parseFloat(currentExpression) / 100);
+                document.getElementById('expression').textContent = currentExpression;
+            }
+        }
+
+        function calculate() {
+            if (!currentExpression) return;
+
+            try {
+                let result = evaluateExpression(currentExpression);
+                document.getElementById('result').textContent = formatResult(result);
+
+                // Show last calculation above
+                lastCalc = currentExpression + ' = ' + formatResult(result);
+                document.getElementById('lastCalculation').textContent = lastCalc;
+
+                addToHistory(currentExpression, result);
+            } catch (error) {
+                document.getElementById('result').textContent = 'Error';
+            }
+        }
+
+        function evaluateExpression(expr) {
+            let jsExpr = expr
+                .replace(/sin\(/g, 'Math.sin(')
+                .replace(/cos\(/g, 'Math.cos(')
+                .replace(/tan\(/g, 'Math.tan(')
+                .replace(/sqrt\(/g, 'Math.sqrt(')
+                .replace(/pow\(/g, 'Math.pow(')
+                .replace(/log\(/g, 'Math.log10(')
+                .replace(/ln\(/g, 'Math.log(');
+
+            let result = eval(jsExpr);
+            return result;
+        }
+
+        function formatResult(num) {
+            if (Number.isInteger(num)) return num.toString();
+            return Number(num.toFixed(10)).toString();
+        }
+
+        function addToHistory(expr, result) {
+            history.unshift({ expr, result });
+            if (history.length > 20) history.pop();
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const historyItems = document.getElementById('historyItems');
+
+            if (history.length === 0) {
+                historyItems.innerHTML = '<div class="no-history-mini">No calculations yet</div>';
+                return;
+            }
+
+            historyItems.innerHTML = history.slice(0, 5).map(item =>
+                `<div class="history-mini-item" onclick="loadFromHistory('${item.expr}')">
+                    <div class="history-mini-expr">${item.expr}</div>
+                    <div class="history-mini-result">= ${formatResult(item.result)}</div>
+                </div>`
+            ).join('');
+        }
+
+        function loadFromHistory(expr) {
+            currentExpression = expr;
+            document.getElementById('expression').textContent = expr;
+            calculate();
+        }
+
+        // Keyboard support
+        document.addEventListener('keydown', (e) => {
+            if (e.key >= '0' && e.key <= '9') addToExpression(e.key);
+            else if (e.key === '+') addToExpression('+');
+            else if (e.key === '-') addToExpression('-');
+            else if (e.key === '*') addToExpression('*');
+            else if (e.key === '/') addToExpression('/');
+            else if (e.key === '(') addToExpression('(');
+            else if (e.key === ')') addToExpression(')');
+            else if (e.key === '.') addToExpression('.');
+            else if (e.key === ',') addToExpression(',');
+            else if (e.key === 'Enter') calculate();
+            else if (e.key === 'Escape') clearDisplay();
+        });
+    </script>
+</body>
+
+</html>

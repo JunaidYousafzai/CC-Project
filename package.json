@@ -1,0 +1,26 @@
+{
+  "name": "scientific-calculator",
+  "version": "1.0.0",
+  "description": "Scientific Calculator built with JFlex and CUP for Compiler Construction",
+  "main": "calculator_ui.html",
+  "scripts": {
+    "dev": "vercel dev",
+    "build": "echo 'No build step required for static site'",
+    "deploy": "vercel --prod"
+  },
+  "keywords": [
+    "calculator",
+    "scientific-calculator",
+    "jflex",
+    "cup",
+    "compiler",
+    "lexical-analyzer",
+    "parser"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/scientific-calculator.git"
+  }
+}

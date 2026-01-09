@@ -1,0 +1,53 @@
+import java_cup.runtime.*;
+
+parser code {:
+    public void report_error(String message, Object info) {
+        StringBuilder m = new StringBuilder("Error");
+        if (info instanceof java_cup.runtime.Symbol) {
+            java_cup.runtime.Symbol s = ((java_cup.runtime.Symbol) info);
+            if (s.left >= 0) {
+                m.append(" in line "+(s.left+1));
+                if (s.right >= 0)
+                    m.append(", column "+(s.right+1));
+            }
+        }
+        m.append(" : "+message);
+        System.err.println(m);
+    }
+
+    public void report_fatal_error(String message, Object info) {
+        report_error(message, info);
+        System.exit(1);
+    }
+:};
+
+terminal Double NUMBER;
+terminal PLUS, MINUS, MULT, DIV, LPAREN, RPAREN, COMMA;
+terminal SIN, COS, POW;
+
+non terminal Double expr;
+
+precedence left PLUS, MINUS;
+precedence left MULT, DIV;
+
+start with expr;
+
+expr ::= expr:e1 PLUS expr:e2
+         {: RESULT = e1 + e2; :}
+       | expr:e1 MINUS expr:e2
+         {: RESULT = e1 - e2; :}
+       | expr:e1 MULT expr:e2
+         {: RESULT = e1 * e2; :}
+       | expr:e1 DIV expr:e2
+         {: RESULT = e1 / e2; :}
+       | LPAREN expr:e RPAREN
+         {: RESULT = e; :}
+       | SIN LPAREN expr:e RPAREN
+         {: RESULT = Math.sin(e); :}
+       | COS LPAREN expr:e RPAREN
+         {: RESULT = Math.cos(e); :}
+       | POW LPAREN expr:b COMMA expr:e RPAREN
+         {: RESULT = Math.pow(b, e); :}
+       | NUMBER:n
+         {: RESULT = n; :}
+       ;
